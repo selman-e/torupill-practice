@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="0" fill="#1c2520"/>
+  <!-- drone -->
+  <rect x="300" y="70" width="34" height="300" rx="17" fill="#3d6a4c" transform="rotate(14 317 220)"/>
+  <!-- chanter -->
+  <rect x="206" y="64" width="84" height="384" rx="38" fill="#e8964b"/>
+  <g fill="#1c2520">
+    <circle cx="236" cy="128" r="11"/><circle cx="260" cy="128" r="11"/>
+    <circle cx="248" cy="180" r="16"/>
+    <circle cx="248" cy="228" r="16"/>
+    <circle cx="236" cy="286" r="11"/><circle cx="260" cy="286" r="11"/>
+    <circle cx="248" cy="336" r="16"/>
+    <circle cx="236" cy="384" r="11"/><circle cx="260" cy="384" r="11"/>
+  </g>
+</svg>
