@@ -1,0 +1,9 @@
+# Changelog
+
+## 1.0 (2026-11-30)
+
+- First version for the class.
+- Songs page with every course song: Aleksandra valss, Eesti tants torupillil, Pruudikutsumise lugu, Engelitis (videos), Targa rehealune, Karksi (3 voices), Nõianeitsi, Halliste torupillilugu, Paistu torupillilugu, and the exercise videos.
+- Practice player: score with moving cursor, fingering picture for every note, speed control, G drone, metronome, count-in and loop.
+- Finger drill and fingering chart for the D chanter.
+- Installs on phones and laptops and works offline.

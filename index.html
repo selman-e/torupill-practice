@@ -273,6 +273,7 @@ footer.credits a { color: var(--moss); }
     <p><strong>App © 2026 Selman Erkan. All rights reserved.</strong></p>
     <p>Scores and teaching videos belong to their authors. Scores: Cätlin Mägi, "Torupilli Meistriklass", © Cätlin Mägi. Karksi © Ants Taul. Videos: our teacher's course folder. Used here only for practice within our torupill course.</p>
     <p>Music engraving by <a href="https://abcjs.net" target="_blank" rel="noopener">abcjs</a> (MIT licence).</p>
+    <p class="mono">Version <span id="appVersion"></span> · <span id="appDate"></span> · <a href="https://github.com/selman-e/torupill-practice/blob/main/CHANGELOG.md" target="_blank" rel="noopener">What's new</a></p>
   </footer>
 </div>
 
@@ -280,6 +281,9 @@ footer.credits a { color: var(--moss); }
 (() => {
 'use strict';
 
+// Set by scripts/release.sh. Do not edit by hand.
+const APP_VERSION = '1.0';
+const APP_DATE = '2026-11-30';
 const CONCERT = '2026-12-18';
 
 /* ---------------- Songs ---------------- */
@@ -784,6 +788,8 @@ window.addEventListener('hashchange', route);
 document.addEventListener('visibilitychange', () => { if (document.hidden && P.playing) stopPlay(); });
 
 renderCountdown();
+$('appVersion').textContent = APP_VERSION;
+$('appDate').textContent = (() => { const [y, m, d] = APP_DATE.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); })();
 renderToggles();
 renderSongs();
 P.tempo = settings.tempo || 60;

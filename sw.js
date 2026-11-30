@@ -1,5 +1,5 @@
 // Offline support: keep the app files on the device. Bump VERSION when the app changes.
-const VERSION = 'torupill-v2';
+const VERSION = 'torupill-1.0';
 const FILES = ['./', './index.html', './manifest.webmanifest', './vendor/abcjs-basic-min.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
