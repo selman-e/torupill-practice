@@ -4,6 +4,6 @@ Practice tool for the torupill course: scores, fingering pictures, speed control
 
 Open the site on a phone and choose **Add to Home Screen** (iPhone: Share → Add to Home Screen; Android: menu → Install app).
 
-App © 2026 Selman Erkan. All rights reserved.
-Scores: Cätlin Mägi, "Torupilli Meistriklass", © Cätlin Mägi; Karksi © Ants Taul. Used only for practice within our torupill course.
+Scores © Cätlin Mägi ("Torupilli Meistriklass"). Teaching videos © Kadri Allikmäe. Karksi © Ants Taul.
+All rights to the songs, scores and videos belong to their authors. Free practice aid for our course only.
 Music engraving: [abcjs](https://abcjs.net) (MIT).

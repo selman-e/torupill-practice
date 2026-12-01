@@ -193,7 +193,7 @@ footer.credits a { color: var(--moss); }
           <label for="tempo">Speed: <span class="mono" id="tempoPct">60%</span> of full speed</label>
           <div class="tempo-row">
             <button id="tempoDown" aria-label="Slower">−</button>
-            <input type="range" id="tempo" min="30" max="120" step="5" value="60">
+            <input type="range" id="tempo" min="20" max="120" step="5" value="60">
             <button id="tempoUp" aria-label="Faster">+</button>
           </div>
         </div>
@@ -270,8 +270,9 @@ footer.credits a { color: var(--moss); }
   </section>
 
   <footer class="credits">
-    <p><strong>App © 2026 Selman Erkan. All rights reserved.</strong></p>
-    <p>Scores and teaching videos belong to their authors. Scores: Cätlin Mägi, "Torupilli Meistriklass", © Cätlin Mägi. Karksi © Ants Taul. Videos: our teacher's course folder. Used here only for practice within our torupill course.</p>
+    <p><strong>Scores © Cätlin Mägi</strong>, "Torupilli Meistriklass".</p>
+    <p><strong>Teaching videos © Kadri Allikmäe</strong>, our torupill teacher.</p>
+    <p>Karksi © Ants Taul. All rights to the songs, scores and videos belong to their authors. This app is a free practice aid for our course only.</p>
     <p>Music engraving by <a href="https://abcjs.net" target="_blank" rel="noopener">abcjs</a> (MIT licence).</p>
     <p class="mono">Version <span id="appVersion"></span> · <span id="appDate"></span> · <a href="https://github.com/selman-e/torupill-practice/blob/main/CHANGELOG.md" target="_blank" rel="noopener">What's new</a></p>
   </footer>
@@ -282,8 +283,8 @@ footer.credits a { color: var(--moss); }
 'use strict';
 
 // Set by scripts/release.sh. Do not edit by hand.
-const APP_VERSION = '1.0';
-const APP_DATE = '2026-11-30';
+const APP_VERSION = '1.1';
+const APP_DATE = '2026-12-01';
 const CONCERT = '2026-12-18';
 
 /* ---------------- Songs ---------------- */
@@ -307,7 +308,7 @@ const karksiVoice = v => ({
 
 const SONGS = [
   {
-    id: 'aleksandra', name: 'Aleksandra valss', group: 'concert', meter: '3/4', qpm: 132, beatQ: 1, beatsPerBar: 3,
+    id: 'aleksandra', name: 'Aleksandra valss', group: 'concert', meter: '3/4', qpm: 132, beatsPerBar: 3,
     parts: {
       whole: H('Aleksandra valss', '3/4', '1/8') +
         'D2 |: "^A"G2 G2 GA | B2 A2 G2 | A2 A2 F2 | D4 D2 | A2 A2 AB | c2 B2 A2 | G2 B2 A2 |1 G4 D2 :|2 G2 A2 B2 ||\n' +
@@ -319,7 +320,7 @@ const SONGS = [
       ['B part', file('1uyHDephByHCs8Vpl0cS4GoZkZ8PjYHGg')], ['Whole song', file('1KRTVY4RbIvw47ouFt_VrgAokhX3-Hl1z')], ['Score (PDF)', file('1d8rhdQbnUEruP-MUdIP0k7AsQFj3zJkB')]]
   },
   {
-    id: 'eesti', name: 'Eesti tants torupillil', group: 'concert', meter: '3/8', qpm: 105, beatQ: 0.5, beatsPerBar: 3,
+    id: 'eesti', name: 'Eesti tants torupillil', group: 'concert', meter: '3/8', qpm: 60, beatsPerBar: 1, countIn: 2,
     parts: {
       whole: H('Eesti tants torupillil', '3/8', '1/16') + '|: "^A"d2 d2 ec | d2 B2 G2 | d2 d2 ec | dc B2 G2 :|\n|: "^B"B2 B2 cB | cA B2 G2 | B2 B2 cB | cA B2 G2 :|',
       A: H('Eesti tants torupillil – A part', '3/8', '1/16') + '|: d2 d2 ec | d2 B2 G2 | d2 d2 ec | dc B2 G2 :|',
@@ -329,7 +330,7 @@ const SONGS = [
       ['Video 2', file('1BFsp_pQfiljWsos7UG6TQHkbYrLuowx6')], ['Video 3', file('1uJBzupnH_Vp88AXLXXuBsR4Oj5aA0i0v')], ['Score (PDF)', file('1rdDpdZ74GsBgq2s1Y8psqqvyXKQ62Rd7')]]
   },
   {
-    id: 'pruudi', name: 'Pruudikutsumise lugu', group: '2026/2027', meter: '2/4', qpm: 100, beatQ: 1, beatsPerBar: 2,
+    id: 'pruudi', name: 'Pruudikutsumise lugu', group: '2026/2027', meter: '2/4', qpm: 100, beatsPerBar: 2,
     parts: {
       whole: H('Pruudikutsumise lugu', '2/4', '1/8') + '"^A"BG BG | AD AD | BG Bd | c2 c2 | BG BG | A2 BA | G2 G2 |1 G2 A2 :|2 G2 B2 ||\n|: "^B"dc Bc | A2 A2 | dc Bc | e2 e2 | d2 de | dc BA | B2 G2 |1 G2 B2 :|2 G2 G2 |]',
       A: H('Pruudikutsumise lugu – A part', '2/4', '1/8') + '|: BG BG | AD AD | BG Bd | c2 c2 | BG BG | A2 BA | G2 G2 |1 G2 A2 :|2 G2 B2 |]',
@@ -343,7 +344,7 @@ const SONGS = [
     note: 'No score in the folder yet, so only the videos are here.'
   },
   {
-    id: 'targa', name: 'Targa rehealune', group: '2025/2026', meter: '3/4', qpm: 120, beatQ: 1, beatsPerBar: 3,
+    id: 'targa', name: 'Targa rehealune', group: '2025/2026', meter: '3/4', qpm: 120, beatsPerBar: 3,
     parts: {
       whole: H('Targa rehealune', '3/4', '1/4') + '|: "^A"B G G | A G G | B c B | A G G :|\n|: "^B"B e e | d G G | B c B | A G G :|',
       A: H('Targa rehealune – A part', '3/4', '1/4') + '|: B G G | A G G | B c B | A G G :|',
@@ -352,13 +353,13 @@ const SONGS = [
     links: [['Video', file('1Y2b9c8pcfbIUc--EQ7Xj1rItHGQu_w8i')], ['Score (PDF)', file('1xhoqbZ_jTE8uJWLa1TEhd6R15IDudTz1')]]
   },
   {
-    id: 'karksi', name: 'Karksi', group: '2025/2026', meter: '12/8', qpm: 150, beatQ: 1.5, beatsPerBar: 4,
+    id: 'karksi', name: 'Karksi', group: '2025/2026', meter: '12/8', qpm: 92, beatsPerBar: 4,
     voices: { I: karksiVoice('I'), II: karksiVoice('II'), III: karksiVoice('III') },
     links: [['Video 1', file('1vjCVIeGQFHxhaRdefMI_L8o0tk99Ed8F')], ['Video 2', file('1kya4T6LV4Q4Rnmhs3zfbdXbFpf26k1Ba')], ['Video 3', file('1xsfDqYbpg7Ah4E_rFogDObnHNUZWMp_1')],
       ['With metronome', folder('1V-inL7RGeoy1TN8Sw6TOs-6bLxeLOsL6')], ['Score (PDF)', file('1-C5oHxMCkoV2BvzvkrH83E_CO_ZJT-IN')]]
   },
   {
-    id: 'noia', name: 'Nõianeitsi', group: '2025/2026', meter: '2/4', qpm: 100, beatQ: 1, beatsPerBar: 2,
+    id: 'noia', name: 'Nõianeitsi', group: '2025/2026', meter: '2/4', qpm: 100, beatsPerBar: 2,
     parts: {
       whole: H('Nõianeitsi', '2/4', '1/16') + '|: "^A"E2G2 B2G2 | E2G2 B2G2 | F2FG A2BA | G2E2 E4 :|\n|: "^B"e2e2 edc2 | B2Bc BAG2 | F2FG A2BA | G2E2 E4 :|',
       A: H('Nõianeitsi – A part', '2/4', '1/16') + '|: E2G2 B2G2 | E2G2 B2G2 | F2FG A2BA | G2E2 E4 :|',
@@ -368,7 +369,7 @@ const SONGS = [
       ['Score (PDF)', file('1NEEWYUFpU5_Pofy6HvjhTVlPaDzUEgqX')]]
   },
   {
-    id: 'halliste', name: 'Halliste torupillilugu', group: '2025/2026', meter: '2/4', qpm: 84, beatQ: 1, beatsPerBar: 2,
+    id: 'halliste', name: 'Halliste torupillilugu', group: '2025/2026', meter: '2/4', qpm: 84, beatsPerBar: 2,
     parts: {
       whole: H('Halliste torupillilugu', '2/4', '1/16') + 'd2B2 dcA2 | B2G2 c2A2 | d2B2 d2cA | B2G2 {/B}HA4 ||\nB2d2 (3cdc A2 | B2G2 c2A2 | B2d2 (3cdc A2 | B2G2 A4 |]'
     },
@@ -376,7 +377,7 @@ const SONGS = [
       ['Score (PDF)', file('1JijX_7Cv3mg34iUtH7QvrtmHKa8zoilD')]]
   },
   {
-    id: 'paistu', name: 'Paistu torupillilugu', group: '2025/2026', meter: '2/4', qpm: 80, beatQ: 1, beatsPerBar: 2,
+    id: 'paistu', name: 'Paistu torupillilugu', group: '2025/2026', meter: '2/4', qpm: 80, beatsPerBar: 2,
     parts: {
       whole: H('Paistu torupillilugu', '2/4', '1/16') + '|: G2GA cBAG | G2GA cBAG | B2AB G2G2 |\nd2Bc dcBA | d2Bc dcBA | B2AB G2G2 :|'
     },
@@ -566,7 +567,7 @@ function renderScore() {
 function renderTempo() {
   $('tempoPct').textContent = P.tempo + '%';
   const q = currentQpm(), m = P.song.meter;
-  $('tempoRead').textContent = m === '3/8' ? `♪ = ${q * 2}` : m === '12/8' ? `♩. = ${Math.round(q / 1.5)}` : `♩ = ${q}`;
+  $('tempoRead').textContent = (m === '3/8' || m === '12/8' ? '♩. = ' : '♩ = ') + q;
 }
 
 function showNote(midi, nextMidi) {
@@ -610,12 +611,12 @@ function play() {
   $('playBtn').disabled = true; $('stopBtn').disabled = false;
   if (tog('drone')) droneStart();
   if (!tog('count')) { startTimer(); return; }
-  const beatMs = 60000 / currentQpm() * P.song.beatQ;
+  const beatMs = 60000 / currentQpm(); // one abcjs beat: ♩ in 2/4 and 3/4, ♩. in 3/8 and 12/8
   let n = 0;
   $('nowLabel').textContent = 'count-in';
   const tick = () => {
     if (!P.playing) return;
-    if (n < P.song.beatsPerBar) { click(n === 0); $('noteNow').textContent = String(n + 1); n++; P.countTimer = setTimeout(tick, beatMs); }
+    if (n < (P.song.countIn || P.song.beatsPerBar)) { click(n % P.song.beatsPerBar === 0); $('noteNow').textContent = String(n + 1); n++; P.countTimer = setTimeout(tick, beatMs); }
     else startTimer();
   };
   tick();
@@ -763,7 +764,7 @@ $('voiceSel').addEventListener('change', e => loadPractice(P.song.id, P.part, nu
 $('partSel').addEventListener('change', e => loadPractice(P.song.id, e.target.value, null, P.voice));
 $('tempo').addEventListener('input', e => { P.tempo = Number(e.target.value); renderTempo(); });
 $('tempo').addEventListener('change', () => { settings.tempo = P.tempo; save(); if (P.playing) { stopPlay(); play(); } });
-const nudge = d => { P.tempo = Math.max(30, Math.min(120, P.tempo + d)); $('tempo').value = P.tempo; renderTempo(); $('tempo').dispatchEvent(new Event('change')); };
+const nudge = d => { P.tempo = Math.max(20, Math.min(120, P.tempo + d)); $('tempo').value = P.tempo; renderTempo(); $('tempo').dispatchEvent(new Event('change')); };
 $('tempoDown').addEventListener('click', () => nudge(-5));
 $('tempoUp').addEventListener('click', () => nudge(5));
 Object.entries(TOG).forEach(([id, k]) => $(id).addEventListener('click', () => setToggle(k, !tog(k))));
