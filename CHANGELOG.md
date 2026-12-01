@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2 (2026-12-01)
+
+- Drone button now switches between Off, G, D and E.
+
 ## 1.1 (2026-12-01)
 
 - Eesti tants and Karksi play at a calmer full speed; speed can go down to 20%. Credits now name Cätlin Mägi (scores) and Kadri Allikmäe (videos).
