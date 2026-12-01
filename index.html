@@ -129,6 +129,11 @@ input[type="range"] { width: 100%; accent-color: var(--accent); height: 44px; ma
 #score { color: var(--fg); overflow-x: auto; min-width: 0; }
 #score svg { max-width: 100%; }
 #score .hl { fill: var(--accent) !important; }
+#score .sel { fill: var(--moss); }
+#score .abcjs-note_selected { fill: inherit; }
+#score .mini { color: var(--fg); }
+#scoreCard.veiled #score { filter: blur(9px); pointer-events: none; user-select: none; }
+#scoreCard.veiled.peek #score { filter: none; }
 .transport { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 .tempo-read { font-family: var(--font-mono); font-size: 0.9rem; color: var(--muted); }
 .toggles { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -198,14 +203,24 @@ footer.credits a { color: var(--moss); }
           </div>
         </div>
       </div>
+      <span class="eyebrow">Sound</span>
       <div class="toggles" role="group" aria-label="Sound options">
         <button id="tMelody" aria-pressed="true">Melody</button>
         <button id="tDrone" aria-pressed="false" aria-label="Drone: tap to switch Off, G, D, E">Drone: off</button>
         <button id="tClick" aria-pressed="true">Metronome</button>
         <button id="tCount" aria-pressed="true">Count-in</button>
-        <button id="tLoop" aria-pressed="true">Loop</button>
         <button id="soundTest">🔊 Test sound</button>
       </div>
+      <span class="eyebrow">Practice</span>
+      <div class="toggles" role="group" aria-label="Practice options">
+        <button id="tLoop" aria-pressed="true">Loop</button>
+        <button id="tSpeed" aria-pressed="false">Speed up each loop</button>
+        <button id="tBars" aria-pressed="false">Loop bars</button>
+        <button id="tFing" aria-pressed="false">Fingering under notes</button>
+        <button id="tHide" aria-pressed="false">Hide score</button>
+        <button id="tWake" aria-pressed="true">Keep screen on</button>
+      </div>
+      <p class="muted" id="barsHint" hidden></p>
       <p class="muted" id="soundHint" hidden>No sound? On iPhone, flip the ring/silent switch off and turn the volume up.</p>
       <div class="links" id="videos"></div>
     </div>
@@ -228,7 +243,8 @@ footer.credits a { color: var(--moss); }
       <p class="muted" id="scoreNote" hidden></p>
     </div>
 
-    <div class="card">
+    <div class="card" id="scoreCard">
+      <button id="peekBtn" hidden>Peek at the score (3 s)</button>
       <div id="score" aria-label="Score"></div>
     </div>
   </section>
@@ -283,7 +299,7 @@ footer.credits a { color: var(--moss); }
 'use strict';
 
 // Set by scripts/release.sh. Do not edit by hand.
-const APP_VERSION = '1.2';
+const APP_VERSION = '1.3';
 const APP_DATE = '2026-12-01';
 const CONCERT = '2026-12-18';
 
@@ -528,9 +544,10 @@ function click(accent) {
 
 /* ---------------- Practice player ---------------- */
 const $ = id => document.getElementById(id);
-const P = { song: null, part: 'A', voice: 'I', tempo: 60, visual: null, timer: null, events: [], playing: false, countTimer: null, lastHl: [] };
-const TOG = { tMelody: 'melody', tClick: 'click', tCount: 'count', tLoop: 'loop' };
-const TOG_DEF = { melody: true, click: true, count: true, loop: true };
+const P = { song: null, part: 'A', voice: 'I', tempo: 60, visual: null, timer: null, events: [], playing: false, countTimer: null, lastHl: [],
+  selMode: null, selA: null, selB: null, loopEnd: Infinity };
+const TOG = { tMelody: 'melody', tClick: 'click', tCount: 'count', tLoop: 'loop', tSpeed: 'speedup', tFing: 'fing', tHide: 'hide', tWake: 'wake' };
+const TOG_DEF = { melody: true, click: true, count: true, loop: true, speedup: false, fing: false, hide: false, wake: true };
 const tog = k => (settings.toggles[k] == null ? TOG_DEF[k] : settings.toggles[k]);
 const currentQpm = () => Math.round(P.song.qpm * P.tempo / 100);
 
@@ -541,6 +558,7 @@ function fillSongSelects() {
 
 function loadPractice(songId, part, tempo, voice) {
   stopPlay();
+  clearBars();
   P.song = songById(songId);
   P.voice = P.song.voices ? (voice && P.song.voices[voice] ? voice : (settings.voice || 'I')) : 'I';
   const parts = partsOf(P.song, P.voice);
@@ -562,10 +580,105 @@ function renderScore() {
   const el = $('score');
   if (!window.ABCJS) { el.textContent = 'The score library did not load. Check your internet connection and reload.'; return; }
   const width = Math.max(280, Math.min(el.clientWidth || 700, 760) - 10);
-  P.visual = ABCJS.renderAbc(el, partsOf(P.song, P.voice)[P.part], {
+  let abc = partsOf(P.song, P.voice)[P.part];
+  if (tog('fing')) abc = abc.replace(/\nK:/, '\n%%staffsep 150\nK:'); // room under each staff
+  P.visual = ABCJS.renderAbc(el, abc, {
     add_classes: true, staffwidth: width, scale: width < 420 ? 0.85 : 1, foregroundColor: 'currentColor', paddingleft: 0, paddingright: 0,
-    wrap: { minSpacing: 1.6, maxSpacing: 2.6, preferredMeasuresPerLine: width < 420 ? 3 : 4 }
+    wrap: { minSpacing: 1.6, maxSpacing: 2.6, preferredMeasuresPerLine: width < 420 ? 3 : 4 },
+    clickListener: onScoreTap
   })[0];
+  if (tog('fing')) drawMiniFingers();
+  markBars();
+  applyHide();
+}
+
+// Timing events for the current score (repeats written out). Index order does not depend on speed.
+function scoreEvents(qpm) {
+  P.visual.setUpAudio({});
+  return new ABCJS.TimingCallbacks(P.visual, { qpm: qpm || 100 }).noteTimings.filter(e => e.type === 'event');
+}
+
+/* Small fingering picture under each note */
+const SVGNS = 'http://www.w3.org/2000/svg';
+function miniFinger(m) {
+  const f = FINGER[m]; const ys = { r1: 3, r2: 8, r3: 13, r4: 19.5, r5: 24.5, r6: 29.5, r7: 35 };
+  const c = (x, y, r, on) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${on ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="0.6"/>`;
+  let out = `<rect x="0" y="-1" width="10" height="40" rx="4" fill="var(--accent-soft)" stroke="none"/>`;
+  Object.keys(ys).forEach(k => {
+    const v = f[k];
+    if (DOUBLE[k]) out += c(3.3, ys[k], 1.4, v === 1 || v === 'L') + c(6.7, ys[k], 1.4, v === 1 || v === 'R');
+    else out += c(5, ys[k], k === 'r7' ? 1.4 : 2, v === 1);
+  });
+  out += c(12.5, 3, 1.3, f.bt === 1) + c(12.5, 13, 1.3, f.bb === 1);
+  return out;
+}
+function drawMiniFingers() {
+  const svg = $('score').querySelector('svg'); if (!svg) return;
+  const done = new Set();
+  scoreEvents().forEach(ev => {
+    const ps = (ev.midiPitches || []).filter(x => x.cmd === 'note'); if (!ps.length) return;
+    const m = ps[ps.length - 1].pitch, el = ev.elements && ev.elements[0] && ev.elements[0][0];
+    if (!FINGER[m] || !el || done.has(el)) return;
+    done.add(el);
+    const lineCls = [...el.classList].find(c => /^abcjs-l\d+$/.test(c));
+    const staff = lineCls ? svg.querySelector('.abcjs-staff.' + lineCls) : null;
+    const nb = el.getBBox(), sb = staff ? staff.getBBox() : null;
+    const y = Math.max(sb ? sb.y + sb.height : 0, nb.y + nb.height) + 8;
+    const g = document.createElementNS(SVGNS, 'g');
+    g.setAttribute('class', 'mini'); g.setAttribute('transform', `translate(${nb.x + nb.width / 2 - 9.5},${y}) scale(1.5)`);
+    g.innerHTML = miniFinger(m);
+    el.parentNode.appendChild(g);
+  });
+}
+
+/* Loop chosen bars: tap the first note, then the last note */
+function onScoreTap(abcElem) {
+  if (!P.selMode || !abcElem || !abcElem.abselem) return;
+  const els = abcElem.abselem.elemset || [];
+  const evs = scoreEvents();
+  const from = P.selMode === 'b' ? P.selA : 0;
+  const idx = evs.findIndex((ev, i) => i >= from && (ev.elements || []).some(g => g.some(e => els.includes(e))));
+  if (idx < 0) return;
+  if (P.selMode === 'a') { P.selA = idx; P.selMode = 'b'; }
+  else { P.selB = idx; P.selMode = null; }
+  renderBarsUi(); markBars();
+}
+function clearBars() { P.selMode = null; P.selA = null; P.selB = null; renderBarsUi(); markBars(); }
+function barsActive() { return P.selA != null && P.selB != null; }
+function markBars() {
+  const svg = $('score').querySelector('svg'); if (!svg || !P.visual) return;
+  svg.querySelectorAll('.sel').forEach(e => e.classList.remove('sel'));
+  if (P.selA == null) return;
+  const evs = scoreEvents(), last = P.selB == null ? P.selA : P.selB;
+  evs.slice(P.selA, last + 1).forEach(ev => (ev.elements || []).forEach(g => g.forEach(e => e.classList.add('sel'))));
+}
+function renderBarsUi() {
+  const b = $('tBars'), h = $('barsHint');
+  b.setAttribute('aria-pressed', String(P.selMode != null || barsActive()));
+  b.textContent = barsActive() ? 'Loop bars: on (tap to clear)' : P.selMode ? 'Cancel' : 'Loop bars';
+  h.hidden = !P.selMode && !barsActive();
+  h.textContent = P.selMode === 'a' ? 'Tap the first note you want to loop.' : P.selMode === 'b' ? 'Now tap the last note.' : 'Only the green notes play.';
+}
+
+/* Hide the score, with a short peek */
+let peekT = null;
+function applyHide() {
+  const on = tog('hide');
+  $('scoreCard').classList.toggle('veiled', on);
+  $('peekBtn').hidden = !on;
+  if (!on) $('scoreCard').classList.remove('peek');
+}
+
+/* Keep the screen on while playing (released a minute after Stop) */
+let wakeLock = null, wakeT = null;
+async function keepAwake() {
+  clearTimeout(wakeT);
+  if (!tog('wake') || !('wakeLock' in navigator) || wakeLock) return;
+  try { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); } catch (e) { /* not allowed here */ }
+}
+function releaseAwakeSoon(ms) {
+  clearTimeout(wakeT);
+  wakeT = setTimeout(() => { if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; } }, ms == null ? 60000 : ms);
 }
 
 function renderTempo() {
@@ -590,7 +703,7 @@ function startTimer() {
     qpm: currentQpm(), beatSubdivisions: 1,
     beatCallback: beat => { if (tog('click') && P.playing) click(beat % P.song.beatsPerBar === 0); },
     eventCallback: ev => {
-      if (!ev) { onRunEnd(); return; }
+      if (!ev || ev.milliseconds >= P.loopEnd) { onRunEnd(); return; }
       clearHl();
       (ev.elements || []).forEach(g => g.forEach(e => { e.classList.add('hl'); P.lastHl.push(e); }));
       const pitches = (ev.midiPitches || []).filter(x => x.cmd === 'note');
@@ -605,7 +718,12 @@ function startTimer() {
     }
   });
   P.events = (P.timer.noteTimings || []).filter(e => e.type === 'event');
-  P.timer.start();
+  P.loopEnd = Infinity;
+  if (barsActive() && P.events[P.selA]) {
+    const next = P.events[P.selB + 1];
+    P.loopEnd = next ? next.milliseconds : Infinity;
+    P.timer.start(P.events[P.selA].milliseconds / 1000, 'seconds');
+  } else P.timer.start();
 }
 
 function play() {
@@ -613,6 +731,7 @@ function play() {
   audio();
   P.playing = true;
   $('playBtn').disabled = true; $('stopBtn').disabled = false;
+  keepAwake();
   droneStart();
   if (!tog('count')) { startTimer(); return; }
   const beatMs = 60000 / currentQpm(); // one abcjs beat: ♩ in 2/4 and 3/4, ♩. in 3/8 and 12/8
@@ -631,12 +750,16 @@ function stopPlay() {
   clearHl(); chanterStop(); droneStop();
   const was = P.playing; P.playing = false;
   $('playBtn').disabled = false; $('stopBtn').disabled = true;
-  if (was) showNote(null, null);
+  if (was) { showNote(null, null); releaseAwakeSoon(); }
 }
 function onRunEnd() {
   if (P.playing && tog('loop')) {
     clearHl(); chanterRest();
-    if (P.timer) P.timer.stop();
+    if (P.timer) { P.timer.stop(); P.timer = null; }
+    if (tog('speedup') && P.tempo < 100) {
+      P.tempo = Math.min(100, P.tempo + 5); $('tempo').value = P.tempo; renderTempo();
+      settings.tempo = P.tempo; save();
+    }
     P.countTimer = setTimeout(() => { if (P.playing) startTimer(); }, 900);
     return;
   }
@@ -745,7 +868,12 @@ function renderToggles() {
   $('tDrone').textContent = n === 'off' ? 'Drone: off' : 'Drone: ' + n;
   $('tDrone').setAttribute('aria-pressed', String(n !== 'off'));
 }
-function setToggle(k, v) { settings.toggles[k] = v; save(); renderToggles(); }
+function setToggle(k, v) {
+  settings.toggles[k] = v; save(); renderToggles();
+  if (k === 'fing' && !P.playing) renderScore();
+  if (k === 'hide') applyHide();
+  if (k === 'wake') (v && P.playing ? keepAwake() : releaseAwakeSoon(0));
+}
 function nextDrone() {
   const n = droneNote();
   settings.drone = DRONES[(DRONES.indexOf(n) + 1) % DRONES.length]; save(); renderToggles();
@@ -783,6 +911,15 @@ $('tempoDown').addEventListener('click', () => nudge(-5));
 $('tempoUp').addEventListener('click', () => nudge(5));
 Object.entries(TOG).forEach(([id, k]) => $(id).addEventListener('click', () => setToggle(k, !tog(k))));
 $('tDrone').addEventListener('click', nextDrone);
+$('tBars').addEventListener('click', () => {
+  if (barsActive() || P.selMode) clearBars();
+  else { P.selMode = 'a'; renderBarsUi(); }
+});
+$('peekBtn').addEventListener('click', () => {
+  $('scoreCard').classList.add('peek'); clearTimeout(peekT);
+  peekT = setTimeout(() => $('scoreCard').classList.remove('peek'), 3000);
+});
+document.addEventListener('visibilitychange', () => { if (!document.hidden && P.playing) keepAwake(); });
 $('soundTest').addEventListener('click', () => {
   const ctx = audio(); $('soundHint').hidden = false;
   [62, 67, 71, 74].forEach((m, i) => setTimeout(() => chanterNote(m), i * 280));
