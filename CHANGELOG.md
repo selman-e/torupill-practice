@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4 (2026-12-01)
+
+- Ants Taul credited in bold for Karksi.
+
 ## 1.3 (2026-12-01)
 
 - Keep screen on while playing; loop chosen bars; speed up each loop; fingering under notes (toggle); hide the score with a peek button.
