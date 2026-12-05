@@ -1,15 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="0" fill="#1c2520"/>
-  <!-- drone -->
-  <rect x="300" y="70" width="34" height="300" rx="17" fill="#3d6a4c" transform="rotate(14 317 220)"/>
-  <!-- chanter -->
-  <rect x="206" y="64" width="84" height="384" rx="38" fill="#e8964b"/>
-  <g fill="#1c2520">
-    <circle cx="236" cy="128" r="11"/><circle cx="260" cy="128" r="11"/>
-    <circle cx="248" cy="180" r="16"/>
-    <circle cx="248" cy="228" r="16"/>
-    <circle cx="236" cy="286" r="11"/><circle cx="260" cy="286" r="11"/>
-    <circle cx="248" cy="336" r="16"/>
-    <circle cx="236" cy="384" r="11"/><circle cx="260" cy="384" r="11"/>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#faf8f4"/><g transform="translate(56 56) scale(3.3333)"><rect x="47" y="14" width="26" height="92" rx="13" fill="#ffffff" stroke="#23201d" stroke-width="4"/><g fill="#23201d"><circle cx="55" cy="30" r="4.3"/><circle cx="65" cy="30" r="4.3"/><circle cx="60" cy="44" r="5.3"/><circle cx="60" cy="58" r="5.3"/></g><circle cx="60" cy="74" r="6" fill="#b8342a"/><circle cx="60" cy="90" r="4.8" fill="none" stroke="#23201d" stroke-width="2.8"/></g></svg>

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0 (2026-12-05)
+
+- New Rubric design: light paper-white look with medieval fonts, chanter logo, bottom tabs, sliding score you can swipe, centred fingering, labelled speed control, collapsible song groups, Kingsfold and Turkish and Black Sea tunes (Üsküdar'a Gider İken, Dere Geliyor Dere, Gelevera Deresi, Didido), Kadri's new Aleksandra valss, accessibility and security improvements.
+
 ## 1.4 (2026-12-01)
 
 - Ants Taul credited in bold for Karksi.
